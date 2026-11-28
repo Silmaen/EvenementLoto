@@ -844,9 +844,10 @@ void GameRoundConfigPopups::renderSecondColumn() {
 			if (ImGui::InputInt("##ChildWinners", &winners, 1, 5))
 				currentRound->setChildWinnerCount(static_cast<uint32_t>(std::max(winners, 1)));
 			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Une seule phase, plusieurs gagnants : le premier enfant qui remplit une ligne gagne\n"
-								  "le premier lot et sort du jeu, puis le deuxième le lot suivant, et ainsi de suite.\n"
-								  "Les noms ne sont pas notés : prévoir autant de lots que de gagnants.");
+				ImGui::SetTooltip(
+						"Une seule phase, plusieurs gagnants : le premier enfant qui remplit une ligne gagne\n"
+						"le premier lot et sort du jeu, puis le deuxième le lot suivant, et ainsi de suite.\n"
+						"Les noms ne sont pas notés : prévoir autant de lots que de gagnants.");
 		}
 
 		ImGui::Spacing();
@@ -854,9 +855,10 @@ void GameRoundConfigPopups::renderSecondColumn() {
 		// Liste des sous-parties
 		if (ImGui::BeginListBox("##SubRoundList", ImVec2(-1, -1))) {
 			for (size_t i = 0; i < currentRound->sizeSubRound(); ++i) {
-				const std::string name = currentRound->getType() == core::GameRound::Type::Enfant
-												 ? currentRound->getSubRoundLabel(i)
-												 : std::format("Phase {} : {}", i + 1, currentRound->getSubRoundLabel(i));
+				const std::string name =
+						currentRound->getType() == core::GameRound::Type::Enfant
+								? currentRound->getSubRoundLabel(i)
+								: std::format("Phase {} : {}", i + 1, currentRound->getSubRoundLabel(i));
 				if (const bool isSelected = m_selectedSubRound == i; ImGui::Selectable(name.c_str(), isSelected)) {
 					m_selectedSubRound = i;
 				}
@@ -921,11 +923,10 @@ void GameRoundConfigPopups::renderThirdColumn() {
 			ImGui::Spacing();
 			ImGui::TextDisabled("Lots à gagner");
 			auto prizes = subRound->getPrizes();
-			if (utils::renderPrizeList(
-						prizes,
-						{.editable = editable,
-						 .size = {0, -(ImGui::GetFrameHeightWithSpacing() + utils::em(1.5f))},
-						 .withSets = currentRound->getType() == core::GameRound::Type::Enfant}) &&
+			if (utils::renderPrizeList(prizes,
+									   {.editable = editable,
+										.size = {0, -(ImGui::GetFrameHeightWithSpacing() + utils::em(1.5f))},
+										.withSets = currentRound->getType() == core::GameRound::Type::Enfant}) &&
 				editable)
 				subRound->setPrizes(prizes);
 		} else {

@@ -181,8 +181,7 @@ auto MainView::renderPrizeAnnouncement() const -> bool {
 	// Everything must be readable at once, with no scrolling: the font shrinks, and the list
 	// goes on to several columns, until the whole of it fits the room that is left.
 	// A children's round announces one set of prizes per winner.
-	const auto prizes =
-			core::announcedPrizes(sub->getPrizes(), round->getType() == core::GameRound::Type::Enfant);
+	const auto prizes = core::announcedPrizes(sub->getPrizes(), round->getType() == core::GameRound::Type::Enfant);
 	const auto detailsOf = [](const core::Prize& iPrize) -> std::string {
 		std::string details;
 		if (!iPrize.getDonor().empty())

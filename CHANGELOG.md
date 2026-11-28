@@ -28,7 +28,7 @@ Une ligne par changement. Ce qui est prévu est dans [ROADMAP.md](ROADMAP.md).
 * Import d'un tableur déjà réparti : colonnes « partie » et « phase », lots mis en jeu dans l'ordre des lignes.
 * Écran des joueurs et aperçu du présentateur : le donateur est aligné à droite de chaque lot.
 * Police et habillage : le changement ne se fait qu'avec « Appliquer » ou « Ok », la taille de police est prise en compte tout de suite.
-* Logos copiés à l'enregistrement dans « <nom>_data », à côté de la partie, et retrouvés si elle change de machine.
+* Logos copiés à l'enregistrement dans « nom_data », à côté de la partie, et retrouvés si elle change de machine.
 * Liste détaillée des lots sur l'écran de contrôle, avec valeur et donateur.
 * Partie improvisée : ajoutée en cours d'événement, lots facultatifs, jamais devant
   la partie en cours.

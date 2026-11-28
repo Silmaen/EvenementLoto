@@ -84,7 +84,8 @@ void SubGameRound::setWinner(const std::string& iWinner) {
 void SubGameRound::mergeChildPhases(const std::vector<SubGameRound>& iPhases) {
 	if (iPhases.empty())
 		return;
-	const auto unfinished = std::ranges::find_if(iPhases, [](const SubGameRound& iPhase) -> bool { return !iPhase.isFinished(); });
+	const auto unfinished =
+			std::ranges::find_if(iPhases, [](const SubGameRound& iPhase) -> bool { return !iPhase.isFinished(); });
 	const auto& reference = unfinished != iPhases.end() ? *unfinished : iPhases.back();
 	auto merged = iPhases.front();
 	merged.m_prizes.clear();
@@ -217,8 +218,10 @@ void SubGameRound::fromJson(const Json::Value& iJson) {
 	if (const auto val = iJson.get("winner", ""); val.isString()) {
 		m_winner = val.asString();
 	}
-	m_winnerTarget = static_cast<uint8_t>(std::clamp(iJson.get("winnerTarget", 1).asInt(), 1, static_cast<int>(g_maxWinners)));
-	m_winnersFound = static_cast<uint8_t>(std::clamp(iJson.get("winnersFound", 0).asInt(), 0, static_cast<int>(m_winnerTarget)));
+	m_winnerTarget =
+			static_cast<uint8_t>(std::clamp(iJson.get("winnerTarget", 1).asInt(), 1, static_cast<int>(g_maxWinners)));
+	m_winnersFound =
+			static_cast<uint8_t>(std::clamp(iJson.get("winnersFound", 0).asInt(), 0, static_cast<int>(m_winnerTarget)));
 	if (const auto val = iJson.get("prizes", ""); val.isArray()) {
 		m_prizes.clear();
 		for (const auto& item: val) {
@@ -261,8 +264,10 @@ auto SubGameRound::toYaml() const -> YAML::Node {
 void SubGameRound::fromYaml(const YAML::Node& iNode) {
 	m_type = enumFromLabel(g_typeLabels, yamlValue(iNode, "type", std::string{}), m_type);
 	m_winner = yamlValue(iNode, "winner", std::string{});
-	m_winnerTarget = static_cast<uint8_t>(std::clamp(yamlValue(iNode, "winnerTarget", 1), 1, static_cast<int>(g_maxWinners)));
-	m_winnersFound = static_cast<uint8_t>(std::clamp(yamlValue(iNode, "winnersFound", 0), 0, static_cast<int>(m_winnerTarget)));
+	m_winnerTarget =
+			static_cast<uint8_t>(std::clamp(yamlValue(iNode, "winnerTarget", 1), 1, static_cast<int>(g_maxWinners)));
+	m_winnersFound =
+			static_cast<uint8_t>(std::clamp(yamlValue(iNode, "winnersFound", 0), 0, static_cast<int>(m_winnerTarget)));
 	m_prizes.clear();
 	if (const auto prizesNode = yamlChild(iNode, "prizes"); prizesNode.IsSequence()) {
 		for (const auto& item: prizesNode) {

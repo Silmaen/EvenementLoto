@@ -135,6 +135,46 @@ auto confirmDialog(const char* iTitle, const std::string& iMessage, const char* 
 	return confirmed;
 }
 
+namespace {
+
+/// The « gagnant N » slider of one article: the winner whose set it belongs to.
+auto renderWinnerSlider(core::Prize& ioPrize, const bool iEditable) -> bool {
+	ImGui::SetNextItemWidth(em(6.5f));
+	auto set = static_cast<int>(ioPrize.getSet());
+	bool changed = false;
+	if (ImGui::SliderInt("##set", &set, 0, static_cast<int>(core::Prize::g_maxSet), "gagnant %d") && iEditable) {
+		ioPrize.setSet(static_cast<uint8_t>(set));
+		changed = true;
+	}
+	if (ImGui::IsItemHovered())
+		ImGui::SetTooltip("Le gagnant qui emporte cet article, avec les autres du même numéro.\n"
+						  "0 : l'article suit celui qui le précède dans la liste.");
+	return changed;
+}
+
+/// The designation and the donor of one article, sharing `iWidth`.
+auto renderNameFields(core::Prize& ioPrize, const float iWidth, const bool iEditable) -> bool {
+	bool changed = false;
+	ImGui::SetNextItemWidth(iWidth * 0.6f);
+	std::string designation = ioPrize.getDesignation();
+	if (ImGui::InputTextWithHint("##designation", "désignation", &designation) && iEditable) {
+		ioPrize.setDesignation(designation);
+		changed = true;
+	}
+	ImGui::SameLine();
+	ImGui::SetNextItemWidth(iWidth * 0.4f);
+	std::string donor = ioPrize.getDonor();
+	if (ImGui::InputTextWithHint("##donor", "donateur", &donor) && iEditable) {
+		ioPrize.setDonor(donor);
+		changed = true;
+	}
+	if (ImGui::IsItemHovered())
+		ImGui::SetTooltip("Donateur, facultatif");
+	return changed;
+}
+
+}// namespace
+
 auto renderPrizeList(core::prizes_type& ioPrizes, const PrizeListOptions& iOptions) -> bool {
 	const bool iEditable = iOptions.editable;
 	bool changed = false;
@@ -176,7 +216,9 @@ auto renderPrizeList(core::prizes_type& ioPrizes, const PrizeListOptions& iOptio
 				em(11.5f) + checkboxWidth + removeWidth + arrowsWidth + setWidth + style.ItemSpacing.x * 4.0f;
 		const bool compact = avail - wideTail < em(16.0f);
 		// Compact, the names share the first line and the rest gets the whole second one.
-		const float fieldsRoom = compact ? avail - checkboxWidth - removeWidth - arrowsWidth - setWidth - style.ItemSpacing.x * 3.0f : em(11.5f);
+		const float fieldsRoom =
+				compact ? avail - checkboxWidth - removeWidth - arrowsWidth - setWidth - style.ItemSpacing.x * 3.0f
+						: em(11.5f);
 		const float valueWidth = std::max(fieldsRoom * 0.48f, em(3.0f));
 		const float appealWidth = std::max(fieldsRoom * 0.52f, em(3.0f));
 		const float tail = compact ? 0.0f : wideTail;
@@ -186,21 +228,7 @@ auto renderPrizeList(core::prizes_type& ioPrizes, const PrizeListOptions& iOptio
 			if (compact && i > 0)
 				ImGui::Separator();
 			const float names = avail - tail - style.ItemSpacing.x;
-			ImGui::SetNextItemWidth(names * 0.6f);
-			std::string designation = prize.getDesignation();
-			if (ImGui::InputTextWithHint("##designation", "désignation", &designation) && iEditable) {
-				prize.setDesignation(designation);
-				changed = true;
-			}
-			ImGui::SameLine();
-			ImGui::SetNextItemWidth(names * 0.4f);
-			std::string donor = prize.getDonor();
-			if (ImGui::InputTextWithHint("##donor", "donateur", &donor) && iEditable) {
-				prize.setDonor(donor);
-				changed = true;
-			}
-			if (ImGui::IsItemHovered())
-				ImGui::SetTooltip("Donateur, facultatif");
+			changed |= renderNameFields(prize, names, iEditable);
 			if (!compact)
 				ImGui::SameLine();
 			ImGui::SetNextItemWidth(valueWidth);
@@ -230,16 +258,7 @@ auto renderPrizeList(core::prizes_type& ioPrizes, const PrizeListOptions& iOptio
 				ImGui::SetTooltip("L'article peut être mis en jeu dans une partie enfant.");
 			if (iOptions.withSets) {
 				ImGui::SameLine();
-				ImGui::SetNextItemWidth(em(6.5f));
-				auto set = static_cast<int>(prize.getSet());
-				if (ImGui::SliderInt("##set", &set, 0, static_cast<int>(core::Prize::g_maxSet), "gagnant %d") &&
-					iEditable) {
-					prize.setSet(static_cast<uint8_t>(set));
-					changed = true;
-				}
-				if (ImGui::IsItemHovered())
-					ImGui::SetTooltip("Le gagnant qui emporte cet article, avec les autres du même numéro.\n"
-									  "0 : l'article suit celui qui le précède dans la liste.");
+				changed |= renderWinnerSlider(prize, iEditable);
 			}
 			ImGui::SameLine();
 			// A move changes the list under the loop: the frame ends there, like a removal.

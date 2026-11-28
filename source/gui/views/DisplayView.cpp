@@ -447,9 +447,9 @@ void DisplayView::renderRoundReady() const {
 
 	// Part title
 	const std::string title = std::format("{} - {}", currentRound->getDisplayName(),
-								 currentRound->getSubRoundLabel(static_cast<size_t>(
-										 std::distance<core::GameRound::sub_rounds_type::const_iterator>(
-												currentRound->beginSubRound(), currentSubRound))));
+										  currentRound->getSubRoundLabel(static_cast<size_t>(
+												  std::distance<core::GameRound::sub_rounds_type::const_iterator>(
+														  currentRound->beginSubRound(), currentSubRound))));
 	renderTitle(title, region, 1.5f);
 	const float titleHeight = ImGui::GetCursorPosY();
 	region.y() -= titleHeight;
@@ -537,9 +537,9 @@ void DisplayView::renderRoundRunning() const {
 	// Part title
 	ImGui::SetCursorPosY(region.y() * 0.05f);
 	const std::string title = std::format("{} - {}", currentRound->getDisplayName(),
-								 currentRound->getSubRoundLabel(static_cast<size_t>(
-										 std::distance<core::GameRound::sub_rounds_type::const_iterator>(
-												currentRound->beginSubRound(), currentSubRound))));
+										  currentRound->getSubRoundLabel(static_cast<size_t>(
+												  std::distance<core::GameRound::sub_rounds_type::const_iterator>(
+														  currentRound->beginSubRound(), currentSubRound))));
 	if (const auto scale = gui_settings.getValue("title_scale", 4.0f); scale > 0.0f) {
 		setFontScale(scale);
 	}
@@ -684,7 +684,8 @@ void DisplayView::renderRoundRunning() const {
 
 	// Subround info at bottom
 	ImGui::SetCursorPosY(nextPos);
-	if (ImGui::BeginChild("SubRoundInfo", {leftPanelWidth, 0}, ImGuiChildFlags_None) && currentRound->isShowingPrizes()) {
+	if (ImGui::BeginChild("SubRoundInfo", {leftPanelWidth, 0}, ImGuiChildFlags_None) &&
+		currentRound->isShowingPrizes()) {
 		const auto currentWidth = ImGui::GetContentRegionAvail().x;
 		const auto truncate_price = gui_settings.getValue("truncate_price", false);
 		const auto truncate_price_lines = gui_settings.getValue("truncate_price_lines", 3);
@@ -696,7 +697,8 @@ void DisplayView::renderRoundRunning() const {
 		// A children's round gives one set after the other: the one at stake must stay visible.
 		const bool isChild = currentRound->getType() == core::GameRound::Type::Enfant;
 		const auto allShown = shownPrizes(*currentSubRound, isChild, 0);
-		const auto shown = shownPrizes(*currentSubRound, isChild, truncate_price && !isChild ? truncate_price_lines : 0);
+		const auto shown =
+				shownPrizes(*currentSubRound, isChild, truncate_price && !isChild ? truncate_price_lines : 0);
 		const bool truncated = shown.size() < allShown.size();
 		const float blockWidth = std::max(currentWidth - valueSize - style.WindowPadding.x * 2.0f, 1.0f);
 		auto tSize = prizeBlockSize(shown, truncated);

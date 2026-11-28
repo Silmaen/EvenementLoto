@@ -514,7 +514,7 @@ public:
 	void setBasePath(const std::filesystem::path& iBasePath);
 
 	/**
-	 * @brief Copie les logos à côté du fichier de partie, dans « <nom>_data ».
+	 * @brief Copie les logos à côté du fichier de partie, dans « nom_data ».
 	 *
 	 * Après l'appel, les logos sont relatifs à ce dossier : la partie et ses images se
 	 * déplacent ensemble. Un logo introuvable est laissé tel quel.

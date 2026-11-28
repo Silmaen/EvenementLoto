@@ -329,11 +329,10 @@ auto placeImported(Event& ioEvent, const std::size_t iFirstNew, const CsvImport&
 		auto phase = placement.phase;
 		// A children's round has a single phase: the « phase » column then names the winner
 		// who takes the article, the set it belongs to.
-		const auto round = std::ranges::find_if(ioEvent.beginRounds(), ioEvent.endRounds(),
-												[&placement](const GameRound& iRound) -> bool {
-													return !iRound.isPause() &&
-														   iRound.getId() == static_cast<int>(placement.round);
-												});
+		const auto round = std::ranges::find_if(
+				ioEvent.beginRounds(), ioEvent.endRounds(), [&placement](const GameRound& iRound) -> bool {
+					return !iRound.isPause() && std::cmp_equal(iRound.getId(), placement.round);
+				});
 		const bool child = round != ioEvent.endRounds() && round->getType() == GameRound::Type::Enfant;
 		if (child && index < ioEvent.getCatalogue().size()) {
 			auto catalogue = ioEvent.getCatalogue();

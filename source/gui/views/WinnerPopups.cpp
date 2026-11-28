@@ -73,7 +73,8 @@ void PopupWinner::renderChildWinners() {
 	ImGui::TextWrapped("Gagnant %d sur %u — set en cours : %s", found + 1, sub->getWinnerTarget(),
 					   prizeName(static_cast<size_t>(found)).c_str());
 	ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-	ImGui::TextWrapped("Les enfants ne sont pas nommés : le premier à remplir une ligne prend le set en cours et sort.");
+	ImGui::TextWrapped(
+			"Les enfants ne sont pas nommés : le premier à remplir une ligne prend le set en cours et sort.");
 	ImGui::PopStyleColor();
 	ImGui::Separator();
 
@@ -86,14 +87,15 @@ void PopupWinner::renderChildWinners() {
 		m_order.clear();
 	}
 	if (ImGui::IsItemHovered())
-		ImGui::SetTooltip("Plusieurs à la fois : ils sont départagés au sort, le gagnant du tirage prend le set en cours,\n"
-						  "le perdant le set suivant, et ainsi de suite.");
+		ImGui::SetTooltip(
+				"Plusieurs à la fois : ils sont départagés au sort, le gagnant du tirage prend le set en cours,\n"
+				"le perdant le set suivant, et ainsi de suite.");
 	if (m_tieCount > 1) {
 		ImGui::SameLine();
 		const bool redraw = ImGui::Button("Tirer au sort");
 		if (redraw || m_order.size() != static_cast<size_t>(m_tieCount)) {
 			m_order.resize(static_cast<size_t>(m_tieCount));
-			std::iota(m_order.begin(), m_order.end(), size_t{0});
+			std::ranges::iota(m_order, size_t{0});
 			std::ranges::shuffle(m_order, m_rng);
 		}
 		ImGui::Spacing();
@@ -108,9 +110,9 @@ void PopupWinner::renderChildWinners() {
 	if (utils::dialogButton("Valider")) {
 		auto& event = app.getCurrentEvent();
 		event.awardChildWinnersToCurrentRound(static_cast<uint32_t>(m_tieCount));
-		if (const auto current = event.getCurrentCGameRound();
-			current != event.endRounds() && current->getType() != core::GameRound::Type::Pause &&
-			current->drawsCount() == 0) {
+		if (const auto current = event.getCurrentCGameRound(); current != event.endRounds() &&
+															   current->getType() != core::GameRound::Type::Pause &&
+															   current->drawsCount() == 0) {
 			app.getRng().resetPick();
 		}
 		app.clearDrawDelay();

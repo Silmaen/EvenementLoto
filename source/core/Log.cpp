@@ -62,8 +62,8 @@ constexpr std::size_t g_logMaxFiles = 5;
  */
 class RotatingFileSink final : public spdlog::sinks::base_sink<std::mutex> {
 public:
-	RotatingFileSink(std::filesystem::path iPath, const std::size_t iMaxSize, const std::size_t iMaxFiles) :
-		m_path(std::move(iPath)), m_maxSize(iMaxSize), m_maxFiles(iMaxFiles) {
+	RotatingFileSink(std::filesystem::path iPath, const std::size_t iMaxSize, const std::size_t iMaxFiles)
+		: m_path(std::move(iPath)), m_maxSize(iMaxSize), m_maxFiles(iMaxFiles) {
 		std::error_code ec;
 		m_size = exists(m_path, ec) ? static_cast<std::size_t>(std::filesystem::file_size(m_path, ec)) : 0;
 		if (ec)

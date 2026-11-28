@@ -134,8 +134,9 @@ void PopupCatalogue::renderCatalogueTab() {
 			refreshCatalogue();
 			m_lastResult += std::format(" {} mis en jeu", placement.placed);
 			if (placement.refused > 0)
-				m_lastResult += std::format(", {} laissé(s) au catalogue (partie ou phase introuvable, ou déjà entamée)",
-											placement.refused);
+				m_lastResult +=
+						std::format(", {} laissé(s) au catalogue (partie ou phase introuvable, ou déjà entamée)",
+									placement.refused);
 			m_lastResult += ".";
 			log_info("{}", m_lastResult);
 			Application::get().saveProgress();
@@ -152,11 +153,12 @@ void PopupCatalogue::renderCatalogueTab() {
 		ImGui::OpenPopup("Vider le catalogue ?");
 	if (ImGui::IsItemHovered())
 		ImGui::SetTooltip("Retire tous les articles du catalogue, et des parties où ils étaient placés.");
-	if (utils::confirmDialog("Vider le catalogue ?",
-							 std::format("Retirer les {} article(s) du catalogue ? Ceux placés dans une partie "
-										 "pas encore entamée en sont retirés aussi. Les parties entamées gardent leurs lots.",
-										 m_catalogue.size()),
-							 "Vider")) {
+	if (utils::confirmDialog(
+				"Vider le catalogue ?",
+				std::format("Retirer les {} article(s) du catalogue ? Ceux placés dans une partie "
+							"pas encore entamée en sont retirés aussi. Les parties entamées gardent leurs lots.",
+							m_catalogue.size()),
+				"Vider")) {
 		const auto removed = event.clearCatalogue();
 		refreshCatalogue();
 		m_lastResult = std::format("{} article(s) retiré(s).", removed);
@@ -307,9 +309,9 @@ void PopupCatalogue::renderAssignmentTable(const core::DistributionOverview& iOv
 	ImGui::TableSetupColumn("Gagnant", ImGuiTableColumnFlags_WidthFixed, utils::em(6.5f));
 	ImGui::TableHeadersRow();
 
-	// By index and on a copy: a winner change refreshes the catalogue under the loop.
-	for (size_t index = 0; index < m_catalogue.size(); ++index) {
-		const auto prize = m_catalogue[index];
+	// On a snapshot: a winner change refreshes the catalogue under the loop.
+	const auto snapshot = m_catalogue;
+	for (const auto& prize: snapshot) {
 		ImGui::TableNextRow();
 		ImGui::PushID(static_cast<int>(prize.getId()));
 		ImGui::TableNextColumn();

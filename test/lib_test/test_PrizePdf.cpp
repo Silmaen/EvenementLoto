@@ -18,8 +18,7 @@ namespace {
 
 auto countOf(const std::string& iText, const std::string& iNeedle) -> size_t {
 	size_t count = 0;
-	for (auto pos = iText.find(iNeedle); pos != std::string::npos; pos = iText.find(iNeedle, pos + 1))
-		++count;
+	for (auto pos = iText.find(iNeedle); pos != std::string::npos; pos = iText.find(iNeedle, pos + 1)) ++count;
 	return count;
 }
 
@@ -86,7 +85,8 @@ TEST(PrizePdf, aLongListGoesOnToTheNextPage) {
 	round.setId(1);
 	std::vector<Prize> prizes;
 	for (int i = 0; i < 60; ++i)
-		prizes.emplace_back(std::format("lot numéro {} avec une désignation assez longue pour passer à la ligne", i), 10.0);
+		prizes.emplace_back(std::format("lot numéro {} avec une désignation assez longue pour passer à la ligne", i),
+							10.0);
 	round.getSubRound(0)->setPrizes(prizes);
 	event.pushGameRound(round);
 	const auto pdf = buildPrizePdf(event);
@@ -114,8 +114,7 @@ TEST(PrizePdf, usesOneTextSizeForTheWholeDocument) {
 	GameRound longRound{GameRound::Type::OneQuine};
 	longRound.setId(2);
 	std::vector<Prize> prizes;
-	for (int i = 0; i < 12; ++i)
-		prizes.emplace_back(std::format("lot numéro {}", i), 10.0);
+	for (int i = 0; i < 12; ++i) prizes.emplace_back(std::format("lot numéro {}", i), 10.0);
 	longRound.getSubRound(0)->setPrizes(prizes);
 	heavy.pushGameRound(longRound);
 	// With a fuller phase in the document, no page keeps the big size.

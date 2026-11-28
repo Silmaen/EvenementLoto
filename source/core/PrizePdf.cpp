@@ -31,11 +31,11 @@ constexpr double g_setFactor = 0.8;
 
 /// Helvetica advance widths of the characters 32 to 126, in thousandths of an em.
 constexpr std::array<int, 95> g_widths = {
-		278,  278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
-		556,  556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778,
-		722,  278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278,
-		278,  278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
-		556,  556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584};
+		278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333,  278, 278, 556, 556, 556,
+		556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667,
+		611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667,  611, 722, 667, 944, 667,
+		667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278,  556, 556, 222, 222, 500,
+		222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500,  500, 334, 260, 334, 584};
 
 /// One character of the WinAnsi encoding, or '?' for what it cannot draw.
 auto winAnsi(const char32_t iCode) -> char {
@@ -44,17 +44,28 @@ auto winAnsi(const char32_t iCode) -> char {
 	if (iCode >= 0xA0 && iCode <= 0xFF)
 		return static_cast<char>(iCode);
 	switch (iCode) {
-		case 0x20AC: return static_cast<char>(0x80);
-		case 0x2018: return static_cast<char>(0x91);
-		case 0x2019: return static_cast<char>(0x92);
-		case 0x201C: return static_cast<char>(0x93);
-		case 0x201D: return static_cast<char>(0x94);
-		case 0x2022: return static_cast<char>(0x95);
-		case 0x2013: return static_cast<char>(0x96);
-		case 0x2014: return static_cast<char>(0x97);
-		case 0x0152: return static_cast<char>(0x8C);
-		case 0x0153: return static_cast<char>(0x9C);
-		default: return iCode < 0x20 ? ' ' : '?';
+		case 0x20AC:
+			return static_cast<char>(0x80);
+		case 0x2018:
+			return static_cast<char>(0x91);
+		case 0x2019:
+			return static_cast<char>(0x92);
+		case 0x201C:
+			return static_cast<char>(0x93);
+		case 0x201D:
+			return static_cast<char>(0x94);
+		case 0x2022:
+			return static_cast<char>(0x95);
+		case 0x2013:
+			return static_cast<char>(0x96);
+		case 0x2014:
+			return static_cast<char>(0x97);
+		case 0x0152:
+			return static_cast<char>(0x8C);
+		case 0x0153:
+			return static_cast<char>(0x9C);
+		default:
+			return iCode < 0x20 ? ' ' : '?';
 	}
 }
 
@@ -124,13 +135,12 @@ auto wrap(const std::string& iEncoded, const double iSize, const bool iBold, con
 		while (textWidth(word, iSize, iBold) > iWidth && word.size() > 1) {
 			// Too long for a line of its own: break it where it stops fitting.
 			size_t cut = word.size() - 1;
-			while (cut > 1 && textWidth(word.substr(0, cut), iSize, iBold) > iWidth)
-				--cut;
+			while (cut > 1 && textWidth(word.substr(0, cut), iSize, iBold) > iWidth) --cut;
 			flush();
 			lines.push_back(word.substr(0, cut));
 			word.erase(0, cut);
 		}
-		const std::string candidate = current.empty() ? word : current + ' ' + word;
+		const std::string candidate = current.empty() ? word : std::format("{} {}", current, word);
 		if (!current.empty() && textWidth(candidate, iSize, iBold) > iWidth) {
 			flush();
 			current = word;
@@ -176,15 +186,15 @@ struct Page {
 
 class PdfBuilder {
 public:
-	void addText(Page& ioPage, const double iX, const double iTop, const double iSize, const bool iBold,
-				 const double iGrey, const std::string& iEncoded) const {
+	static void addText(Page& ioPage, const double iX, const double iTop, const double iSize, const bool iBold,
+						const double iGrey, const std::string& iEncoded) {
 		ioPage.content += std::format("BT {:.2f} g /F{} {:.2f} Tf {:.2f} {:.2f} Td {} Tj ET\n", iGrey, iBold ? 2 : 1,
 									  iSize, iX, g_pageHeight - iTop, literal(iEncoded));
 	}
 
-	void addRule(Page& ioPage, const double iTop) const {
-		ioPage.content += std::format("0.6 G 1.5 w {:.2f} {:.2f} m {:.2f} {:.2f} l S\n", g_margin,
-									  g_pageHeight - iTop, g_pageWidth - g_margin, g_pageHeight - iTop);
+	static void addRule(Page& ioPage, const double iTop) {
+		ioPage.content += std::format("0.6 G 1.5 w {:.2f} {:.2f} m {:.2f} {:.2f} l S\n", g_margin, g_pageHeight - iTop,
+									  g_pageWidth - g_margin, g_pageHeight - iTop);
 	}
 
 	[[nodiscard]] auto serialize() const -> std::string {
@@ -192,8 +202,7 @@ public:
 		// 1 catalog, 2 pages, 3 and 4 fonts, then a (page, content) pair per page.
 		objects.emplace_back("<< /Type /Catalog /Pages 2 0 R >>");
 		std::string kids;
-		for (size_t i = 0; i < pages.size(); ++i)
-			kids += std::format("{} 0 R ", 5 + 2 * i);
+		for (size_t i = 0; i < pages.size(); ++i) kids += std::format("{} 0 R ", 5 + 2 * i);
 		objects.push_back(std::format("<< /Type /Pages /Kids [{}] /Count {} >>", kids, pages.size()));
 		objects.emplace_back("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
 		objects.emplace_back("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
@@ -201,8 +210,8 @@ public:
 			objects.push_back(std::format("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {:.2f} {:.2f}] "
 										  "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {} 0 R >>",
 										  g_pageWidth, g_pageHeight, 6 + 2 * i));
-			objects.push_back(std::format("<< /Length {} >>\nstream\n{}endstream", pages[i].content.size(),
-										  pages[i].content));
+			objects.push_back(
+					std::format("<< /Length {} >>\nstream\n{}endstream", pages[i].content.size(), pages[i].content));
 		}
 		std::string out = "%PDF-1.4\n";
 		std::vector<size_t> offsets;
@@ -212,8 +221,7 @@ public:
 		}
 		const size_t xref = out.size();
 		out += std::format("xref\n0 {}\n0000000000 65535 f \n", objects.size() + 1);
-		for (const size_t offset: offsets)
-			out += std::format("{:010} 00000 n \n", offset);
+		for (const size_t offset: offsets) out += std::format("{:010} 00000 n \n", offset);
 		out += std::format("trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{}\n%%EOF\n", objects.size() + 1, xref);
 		return out;
 	}
@@ -269,21 +277,22 @@ constexpr double g_footerHeight = 40.0;
 
 auto layoutAll(const std::vector<Item>& iItems, const double iSize) -> std::vector<Block> {
 	std::vector<Block> blocks;
+	blocks.reserve(iItems.size());
 	for (const auto& item: iItems)
-		blocks.push_back(layoutBlock({toWinAnsi(item.head), toWinAnsi(item.details), item.set}, iSize,
-									 g_pageWidth - 2 * g_margin));
+		blocks.push_back(
+				layoutBlock({.head = toWinAnsi(item.head), .details = toWinAnsi(item.details), .set = item.set}, iSize,
+							g_pageWidth - 2 * g_margin));
 	return blocks;
 }
 
 /// The biggest text size at which the whole section fits one page, the minimum when none does.
 auto fitSize(const Section& iSection) -> double {
 	const double available = g_pageHeight - 2 * g_margin - headerOf(toWinAnsi(iSection.title)).height - g_footerHeight;
-	for (double candidate = g_maxSize; candidate > g_minSize; candidate -= 1.0) {
+	for (int candidate = static_cast<int>(g_maxSize); candidate > static_cast<int>(g_minSize); --candidate) {
 		double sum = 0.0;
-		for (const auto& block: layoutAll(iSection.items, candidate))
-			sum += block.height;
+		for (const auto& block: layoutAll(iSection.items, candidate)) sum += block.height;
 		if (sum <= available)
-			return candidate;
+			return static_cast<double>(candidate);
 	}
 	return g_minSize;
 }
@@ -301,13 +310,12 @@ void addSection(PdfBuilder& ioPdf, const Section& iSection, const double iSize) 
 	while (index < blocks.size()) {
 		Page page;
 		const std::string suffix = pageNumber == 0 ? "" : " (suite)";
-		ioPdf.addText(page, g_margin, g_margin + titleSize, titleSize, true, 0.0, title + toWinAnsi(suffix));
-		ioPdf.addText(page, g_margin, g_margin + titleSize * 1.3 + 22.0, 22.0, false, 0.35, subtitle);
-		ioPdf.addRule(page, g_margin + headerHeight - 8.0);
+		PdfBuilder::addText(page, g_margin, g_margin + titleSize, titleSize, true, 0.0, title + toWinAnsi(suffix));
+		PdfBuilder::addText(page, g_margin, g_margin + titleSize * 1.3 + 22.0, 22.0, false, 0.35, subtitle);
+		PdfBuilder::addRule(page, g_margin + headerHeight - 8.0);
 		double top = g_margin + headerHeight;
 		bool first = true;
-		while (index < blocks.size() &&
-			   (first || top + blocks[index].height <= g_margin + headerHeight + available)) {
+		while (index < blocks.size() && (first || top + blocks[index].height <= g_margin + headerHeight + available)) {
 			const bool firstOnPage = first;
 			first = false;
 			const auto& block = blocks[index];
@@ -315,19 +323,19 @@ void addSection(PdfBuilder& ioPdf, const Section& iSection, const double iSize) 
 			if (block.set != 0) {
 				// A new set: a title, then a thin rule above it when it is not the page's first.
 				if (!firstOnPage)
-					ioPdf.addRule(page, lineTop + iSize * 0.05);
+					PdfBuilder::addRule(page, lineTop + iSize * 0.05);
 				lineTop += iSize * 0.3;
-				ioPdf.addText(page, g_margin, lineTop + iSize * g_setFactor, iSize * g_setFactor, true, 0.35,
-							  toWinAnsi(std::format("Gagnant {}", block.set)));
+				PdfBuilder::addText(page, g_margin, lineTop + iSize * g_setFactor, iSize * g_setFactor, true, 0.35,
+									toWinAnsi(std::format("Gagnant {}", block.set)));
 				lineTop += iSize * g_setFactor * g_lineFactor;
 			}
 			for (const auto& line: block.head) {
-				ioPdf.addText(page, g_margin, lineTop + iSize, iSize, true, 0.0, line);
+				PdfBuilder::addText(page, g_margin, lineTop + iSize, iSize, true, 0.0, line);
 				lineTop += iSize * g_lineFactor;
 			}
 			if (!block.details.empty())
-				ioPdf.addText(page, g_margin, lineTop + iSize * g_detailFactor, iSize * g_detailFactor, false, 0.35,
-							  block.details);
+				PdfBuilder::addText(page, g_margin, lineTop + iSize * g_detailFactor, iSize * g_detailFactor, false,
+									0.35, block.details);
 			top += block.height;
 			++index;
 		}
@@ -336,9 +344,9 @@ void addSection(PdfBuilder& ioPdf, const Section& iSection, const double iSize) 
 	}
 	if (iSection.sum > 0.0) {
 		// The total goes at the foot of the last page of the phase.
-		ioPdf.pages.back().content += std::format("BT 0.35 g /F1 16 Tf {:.2f} {:.2f} Td {} Tj ET\n", g_margin,
-												  g_margin + 6.0,
-												  literal(toWinAnsi("Valeur totale de la phase : " + euros(iSection.sum))));
+		ioPdf.pages.back().content +=
+				std::format("BT 0.35 g /F1 16 Tf {:.2f} {:.2f} Td {} Tj ET\n", g_margin, g_margin + 6.0,
+							literal(toWinAnsi("Valeur totale de la phase : " + euros(iSection.sum))));
 	}
 }
 
@@ -352,7 +360,7 @@ auto toItems(const std::vector<AnnouncedPrize>& iPrizes) -> std::vector<Item> {
 			details = "offert par " + prize.getDonor();
 		if (prize.getValue() > 0.0)
 			details += std::string(details.empty() ? "" : "  —  ") + "valeur " + euros(prize.getValue());
-		items.push_back({prize.getDesignation(), details, entry.firstOfSet ? entry.set : 0U});
+		items.push_back({.head = prize.getDesignation(), .details = details, .set = entry.firstOfSet ? entry.set : 0U});
 	}
 	return items;
 }
@@ -366,9 +374,12 @@ auto buildPrizePdf(const Event& iEvent) -> std::string {
 			continue;
 		for (size_t sub = 0; sub < round->sizeSubRound(); ++sub) {
 			const auto subRound = round->getSubRound(static_cast<uint32_t>(sub));
-			Section section{round->getName(), round->getSubRoundLabel(sub), toItems(announcedPrizes(subRound->getPrizes(), round->getType() == GameRound::Type::Enfant)), 0.0};
-			for (const auto& prize: subRound->getPrizes())
-				section.sum += prize.getValue();
+			Section section{.title = round->getName(),
+							.subtitle = round->getSubRoundLabel(sub),
+							.items = toItems(announcedPrizes(subRound->getPrizes(),
+															 round->getType() == GameRound::Type::Enfant)),
+							.sum = 0.0};
+			for (const auto& prize: subRound->getPrizes()) section.sum += prize.getValue();
 			sections.push_back(std::move(section));
 		}
 	}
@@ -378,11 +389,9 @@ auto buildPrizePdf(const Event& iEvent) -> std::string {
 
 	// One size for the whole document: the one the fullest phase can bear.
 	double size = g_maxSize;
-	for (const auto& section: sections)
-		size = std::min(size, fitSize(section));
+	for (const auto& section: sections) size = std::min(size, fitSize(section));
 	PdfBuilder pdf;
-	for (const auto& section: sections)
-		addSection(pdf, section, size);
+	for (const auto& section: sections) addSection(pdf, section, size);
 	return pdf.serialize();
 }
 

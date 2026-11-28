@@ -563,7 +563,7 @@ auto Event::slotAt(const uint32_t iRound, const uint32_t iPhase) const -> std::o
 		const auto& round = m_gameRounds[roundIndex];
 		if (round.isPause())
 			continue;
-		if (round.getId() != static_cast<int>(iRound))
+		if (!std::cmp_equal(round.getId(), iRound))
 			continue;
 		if (iPhase > round.sizeSubRound())
 			return std::nullopt;

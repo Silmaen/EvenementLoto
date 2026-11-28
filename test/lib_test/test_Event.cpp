@@ -474,9 +474,7 @@ TEST(Event, LogosTravelWithTheGameFile) {
 	remove_all(root);
 	create_directories(root / "old" / "images");
 	create_directories(root / "new");
-	{
-		std::ofstream(root / "old" / "images" / "logo.svg") << "<svg/>";
-	}
+	{ std::ofstream(root / "old" / "images" / "logo.svg") << "<svg/>"; }
 	Event evt;
 	evt.setBasePath(root / "old" / "partie.lev");
 	evt.setLogo(root / "old" / "images" / "logo.svg");
@@ -508,8 +506,8 @@ TEST(Event, cannotDrawWhileThePrizesAreOnTheScreen) {
 	event.pushGameRound(round);
 	event.nextState();// EventStarting
 	event.nextState();// GameRunning
-	for (int step = 0; step < 3 && event.getCurrentCGameRound()->getCurrentSubRound()->getStatus() !=
-										   SubGameRound::Status::PreScreen;
+	for (int step = 0;
+		 step < 3 && event.getCurrentCGameRound()->getCurrentSubRound()->getStatus() != SubGameRound::Status::PreScreen;
 		 ++step)
 		event.nextState();
 	ASSERT_EQ(event.getCurrentCGameRound()->getCurrentSubRound()->getStatus(), SubGameRound::Status::PreScreen);
