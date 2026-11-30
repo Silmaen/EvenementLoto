@@ -63,6 +63,24 @@ TEST(Schedule, EstimatesOnceAPhaseIsPlayed) {
 	EXPECT_GE(schedule.estimatedEnd.value() - now, 15min);
 }
 
+TEST(Schedule, APhaseOverrunningItsExpectedLengthIsNotOver) {
+	auto event = programme();
+	while (!phaseRunning(event)) event.nextState();
+	event.getCurrentGameRound()->addPickedNumber(12);
+	event.addWinnerToCurrentRound("Mme Y");
+	while (!phaseRunning(event)) {
+		if (event.getCurrentCGameRound()->getType() == GameRound::Type::Pause)
+			event.nextState();
+		else
+			event.nextState();
+	}
+	const auto sub = event.getCurrentCGameRound()->getCurrentSubRound();
+	// Long past any phase played, the last one still has something left: the end is never "now".
+	const auto schedule = estimateSchedule(event, 15min, sub->getStarting() + 3h);
+	ASSERT_TRUE(schedule.estimatedEnd.has_value());
+	EXPECT_GT(schedule.remaining, duration::zero());
+}
+
 TEST(Schedule, APauseUnderWayCountsWhatIsLeftOfIt) {
 	auto event = programme();
 	while (event.getCurrentCGameRound()->getType() != GameRound::Type::Pause) {

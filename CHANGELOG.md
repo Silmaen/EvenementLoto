@@ -23,6 +23,8 @@ Une ligne par changement. Ce qui est prévu est dans [ROADMAP.md](ROADMAP.md).
 * Partie enfant : une phase, plusieurs gagnants non nommés ; les ex æquo sont départagés au sort et prennent les lots dans l'ordre.
 * Option par partie : afficher ou non les lots aux joueurs (page affichée, mais non remplie).
 * Sauvegarde de secours seulement une fois la partie démarrée, plus pendant la définition du programme.
+* Estimation de fin : durée attendue par type de manche, et une manche qui dépasse sa durée n'est plus comptée comme finie.
+* Écran de fin de partie : grille des 90 numéros par fréquence de sortie, les jamais sortis cerclés, avec les plus et moins sortis.
 * Numéro de partie masquable à l'affichage joueurs ; le tableur importé désigne la partie par ce numéro, non par son rang.
 * Format de sauvegarde 13.
 * Import d'un tableur déjà réparti : colonnes « partie » et « phase », lots mis en jeu dans l'ordre des lignes.

@@ -9,6 +9,8 @@
 
 #include "Schedule.h"
 
+#include <map>
+
 namespace evl::core {
 
 namespace {
@@ -18,6 +20,9 @@ auto leftOf(const duration iPlanned, const duration iElapsed) -> duration {
 	return std::max(iPlanned - iElapsed, duration::zero());
 }
 
+/// A phase past its expected length is not over for that: assume a quarter of it still to go.
+constexpr double g_overrunShare = 0.25;
+
 }// namespace
 
 auto estimateSchedule(const Event& iEvent, const duration iPauseLength, const time_point iNow) -> Schedule {
@@ -25,10 +30,15 @@ auto estimateSchedule(const Event& iEvent, const duration iPauseLength, const ti
 	uint32_t played = 0;
 	size_t playedDraws = 0;
 	duration total = duration::zero();
+	// A full card does not last as long as a quine: each kind is measured on its own kind.
+	std::map<SubGameRound::Type, std::pair<duration, uint32_t>> perType;
 	for (auto round = iEvent.beginRounds(); round != iEvent.endRounds(); ++round) {
 		for (auto sub = round->beginSubRound(); sub != round->endSubRound(); ++sub) {
 			if (sub->isFinished()) {
 				total += sub->getEnding() - sub->getStarting();
+				auto& [typeTotal, typeCount] = perType[sub->getType()];
+				typeTotal += sub->getEnding() - sub->getStarting();
+				++typeCount;
 				playedDraws += sub->getDraws().size();
 				++played;
 			} else if (sub->getStatus() == SubGameRound::Status::Running && !sub->getDraws().empty()) {
@@ -42,6 +52,11 @@ auto estimateSchedule(const Event& iEvent, const duration iPauseLength, const ti
 	if (playedDraws > 0)
 		schedule.drawInterval = total / static_cast<double>(playedDraws);
 
+	const auto expected = [&](const SubGameRound::Type iType) -> duration {
+		const auto found = perType.find(iType);
+		return found != perType.end() ? found->second.first / static_cast<double>(found->second.second)
+									  : schedule.averageSubRound;
+	};
 	for (auto round = iEvent.beginRounds(); round != iEvent.endRounds(); ++round) {
 		if (round->isFinished())
 			continue;
@@ -68,8 +83,13 @@ auto estimateSchedule(const Event& iEvent, const duration iPauseLength, const ti
 			++schedule.subRoundsLeft;
 			const bool started = sub->getStatus() == SubGameRound::Status::PreScreen ||
 								 sub->getStatus() == SubGameRound::Status::Running;
-			schedule.remaining +=
-					started ? leftOf(schedule.averageSubRound, iNow - sub->getStarting()) : schedule.averageSubRound;
+			const duration planned = expected(sub->getType());
+			if (!started) {
+				schedule.remaining += planned;
+				continue;
+			}
+			const duration elapsed = iNow - sub->getStarting();
+			schedule.remaining += elapsed < planned ? planned - elapsed : planned * g_overrunShare;
 		}
 	}
 	if (played > 0)

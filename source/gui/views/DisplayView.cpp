@@ -169,6 +169,53 @@ auto loadSlideFolderImages(const std::filesystem::path& iFolderPath) -> size_t {
 	return slideIndex;
 }
 
+/**
+ * @brief Every number with how often it came out, the ones never drawn standing out.
+ *
+ * Players ask which numbers are « hot » and which have not come yet: cold to hot from blue
+ * to orange, and an outline on the numbers still to come out.
+ * @param iCounts One count per number, number 1 first.
+ * @param iSize The room available.
+ */
+void drawFrequencyGrid(const core::Statistics::pick_list& iCounts, const ImVec2& iSize) {
+	const ImVec2 origin = ImGui::GetCursorScreenPos();
+	ImGui::Dummy(iSize);
+	if (iCounts.size() < 90 || iSize.x < 10.0f || iSize.y < 10.0f)
+		return;
+	auto* draw = ImGui::GetWindowDrawList();
+	const auto most = std::max<uint32_t>(*std::ranges::max_element(iCounts), 1U);
+	const float cellWidth = iSize.x / 10.0f;
+	const float cellHeight = iSize.y / 9.0f;
+	const float scale =
+			std::min(cellWidth / ImGui::CalcTextSize("00").x, cellHeight / ImGui::GetTextLineHeight()) * 0.5f;
+	auto* font = ImGui::GetFont();
+	for (size_t i = 0; i < 90; ++i) {
+		const size_t column = i % 10;
+		const size_t row = i / 10;
+		const float x = origin.x + static_cast<float>(column) * cellWidth;
+		const float y = origin.y + static_cast<float>(row) * cellHeight;
+		const ImVec2 min{x + 2.0f, y + 2.0f};
+		const ImVec2 max{x + cellWidth - 2.0f, y + cellHeight - 2.0f};
+		const float heat = static_cast<float>(iCounts[i]) / static_cast<float>(most);
+		const ImU32 fill = iCounts[i] == 0 ? IM_COL32(25, 25, 30, 255)
+										   : ImGui::ColorConvertFloat4ToU32({0.15f + 0.85f * heat, 0.35f + 0.1f * heat,
+																			 0.85f - 0.75f * heat, 1.0f});
+		draw->AddRectFilled(min, max, fill, 4.0f);
+		if (iCounts[i] == 0)
+			draw->AddRect(min, max, IM_COL32(80, 200, 255, 255), 4.0f, 0, 3.0f);
+		const std::string label = std::format("{}", i + 1);
+		const std::string count = std::format("{}", iCounts[i]);
+		const float labelPx = ImGui::GetFontSize() * scale;
+		const float countPx = labelPx * 0.55f;
+		const ImVec2 labelSize = font->CalcTextSizeA(labelPx, FLT_MAX, 0.0f, label.c_str());
+		const ImVec2 countSize = font->CalcTextSizeA(countPx, FLT_MAX, 0.0f, count.c_str());
+		draw->AddText(font, labelPx, {x + (cellWidth - labelSize.x) * 0.5f, y + cellHeight * 0.08f},
+					  IM_COL32(255, 255, 255, 255), label.c_str());
+		draw->AddText(font, countPx, {x + (cellWidth - countSize.x) * 0.5f, y + cellHeight * 0.58f},
+					  IM_COL32(255, 255, 255, 200), count.c_str());
+	}
+}
+
 }// namespace
 
 DisplayView::DisplayView(core::Event& iEvent)
@@ -753,6 +800,23 @@ void DisplayView::renderRoundEnd() const {
 						 ImGui::GetCursorPosY() + ImGui::GetContentRegionAvail().y * 0.15f});
 	ImGui::TextUnformatted(message);
 	setFontScale(1.0f);
+
+	// Between two games, the players want to know which numbers are hot and which never came.
+	const auto stats = afterPause ? core::Statistics{} : m_currentEvent.getStats();
+	if (!stats.pickCounts().empty() && stats.mostPickNb > 0) {
+		ImGui::SetCursorPos({0, ImGui::GetCursorPosY() + ImGui::GetContentRegionAvail().y * 0.05f});
+		const float footer = ImGui::GetTextLineHeight() * 2.5f;
+		const float height = std::max(ImGui::GetContentRegionAvail().y - footer, 0.0f);
+		const float width = std::min(ImGui::GetContentRegionAvail().x, height * 10.0f / 9.0f * 1.6f);
+		ImGui::SetCursorPosX((ImGui::GetContentRegionAvail().x - width) * 0.5f);
+		drawFrequencyGrid(stats.pickCounts(), {width, height});
+		if (stats.lessPickNb == 0)
+			ImGui::TextWrapped("Jamais sortis : %s", stats.lessPickStr().c_str());
+		else
+			ImGui::TextWrapped("Les moins sortis (%d fois) : %s", stats.lessPickNb, stats.lessPickStr().c_str());
+		ImGui::TextWrapped("Les plus sortis (%d fois) : %s", stats.mostPickNb, stats.mostPickStr().c_str());
+		return;
+	}
 
 	ImGui::SetCursorPos({0, ImGui::GetCursorPosY() + ImGui::GetContentRegionAvail().y * 0.3f});
 	if (ImGui::BeginChild("EndLogo", {0, 0}, ImGuiChildFlags_None)) {
